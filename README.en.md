@@ -48,13 +48,13 @@
 |---|---|---|
 | **Windows 10 / 11 (x64)** | [Holos-Setup.exe](https://github.com/gof020466-stack/holos-app/releases/latest) | Double-click → language → folder → "Install". No administrator rights needed |
 | **Update** | [Holos-Update.exe](https://github.com/gof020466-stack/holos-app/releases/latest) | Installs over the existing version, does not download the models again |
-| **Linux** | coming soon | — |
+| **Linux (Mint 22, Ubuntu 24.04; X11)** | [holos_amd64.deb](https://github.com/gof020466-stack/holos-app/releases/latest) | Double-click → "Install package". Or `sudo apt install ./holos_*_amd64.deb` |
 
 > **Official builds are only on the [Releases](https://github.com/gof020466-stack/holos-app/releases) page.** Python and the models are inside the installer. Requirements: Windows 10 or 11, 64-bit; memory — 4 GB minimum, 8 GB recommended (the program with a loaded model uses about 0.9 GB); disk space — 2 GB; no graphics card needed; no internet needed.
 
 After installation: cursor in any window → **F8** → speak → **F8**.
 
-> **You can install it yourself in a few minutes.** Need help? We install it and teach you: set it up for your tasks and connect it to Claude. Write in [Issues](https://github.com/gof020466-stack/holos-app/issues) with the label "Installation".
+> **You can install it yourself in a few minutes.** Need help? We install it and teach you: set it up for your tasks and connect it to Claude. Message Buck on [Telegram](https://t.me/BuckNeverBarksBot?start=golos): $30, money back if it doesn't help.
 
 ## Features in action
 

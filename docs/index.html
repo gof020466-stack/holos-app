@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Голос — диктовка, которая не уходит с компьютера</title>
+<style>
+  @font-face { font-family: Rubik; src: local("Rubik"), local("Rubik Bold"); }
+  :root { --brand:#6366F1; --ink:#1f2330; --muted:#5b6070; --bg:#ffffff; --soft:#f3f4fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Rubik, "Segoe UI", system-ui, sans-serif; font-size:19px; line-height:1.5; color:var(--ink); background:var(--bg); }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  header { padding:18px 0; }
+  header img { height:36px; }
+  .hero { padding:24px 0 40px; display:grid; gap:32px; grid-template-columns:1fr 1fr; align-items:center; }
+  h1 { font-size:42px; line-height:1.15; margin:0 0 14px; }
+  .lead { font-size:21px; color:var(--muted); margin:0 0 26px; }
+  .btn { display:inline-block; background:var(--brand); color:#fff; text-decoration:none; font-weight:700; font-size:21px; padding:16px 28px; border-radius:12px; }
+  .btn:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+  .small { font-size:18px; color:var(--muted); margin-top:12px; }
+  .small a { color:var(--brand); }
+  .shot { width:100%; border-radius:12px; box-shadow:0 6px 24px rgba(30,30,60,.15); }
+  section { padding:40px 0; }
+  section.alt { background:var(--soft); }
+  h2 { font-size:30px; margin:0 0 20px; }
+  .three { display:grid; gap:24px; grid-template-columns:repeat(3,1fr); }
+  .three h3 { font-size:21px; margin:12px 0 6px; }
+  .three p { margin:0; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:18px; background:#fff; }
+  th, td { border-bottom:1px solid #dde; padding:10px 8px; text-align:left; vertical-align:top; }
+  th:nth-child(2), td:nth-child(2) { background:#eef0ff; font-weight:700; }
+  .scroll { overflow-x:auto; }
+  .offer { border:2px solid var(--brand); border-radius:14px; padding:22px; background:#fff; }
+  footer { padding:30px 0 50px; font-size:18px; color:var(--muted); }
+  @media (max-width:760px) {
+    .hero, .three { grid-template-columns:1fr; }
+    h1 { font-size:32px; }
+    .btn { display:block; text-align:center; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="logo.png" alt="Holos"></header>
+
+  <!-- 1. Обещание и кнопка -->
+  <div class="hero">
+    <div>
+      <h1>Говорите — текст появится сам. Голос не уходит с компьютера.</h1>
+      <p class="lead">«Голос» распознаёт русскую, украинскую и английскую речь прямо на вашем компьютере. Без облака, без подписки, без интернета.</p>
+      <a class="btn" href="https://github.com/gof020466-stack/holos-app/releases/latest">Скачать для Windows — бесплатно</a>
+      <p class="small">Также: <a href="https://github.com/gof020466-stack/holos-app/releases/latest">Linux (.deb)</a> · macOS — скоро · <a href="https://github.com/gof020466-stack/holos-app">Код открыт на GitHub</a></p>
+    </div>
+    <img class="shot" src="demo-ru.gif" alt="Демо «Голоса» за 90 секунд: диктовка, созвон, говорящие, ассистент">
+  </div>
+</div>
+
+<!-- 2. Три дела программы -->
+<section class="alt"><div class="wrap">
+  <h2>Что умеет</h2>
+  <div class="three">
+    <div><img class="shot" src="new-recording.png" alt="Окно записи"><h3>Диктовка в любое окно</h3><p>Нажмите F8 и говорите. Точки и запятые программа ставит сама. Паузы не обрывают запись.</p></div>
+    <div><img class="shot" src="records.png" alt="Список записей"><h3>Созвоны и файлы</h3><p>Запишет разговор в Zoom или Telegram и расшифрует. Покажет, кто сколько говорил.</p></div>
+    <div><img class="shot" src="assistant.png" alt="Помощник"><h3>Помощник голосом</h3><p>«Ассистент, …» — и вопрос уходит Claude. Речь распознаётся у вас, Claude получает только текст.</p></div>
+  </div>
+</div></section>
+
+<!-- 3. Сравнение -->
+<section><div class="wrap">
+  <h2>Чем надиктовать текст — сравнение</h2>
+  <div class="scroll"><table>
+    <tr><th></th><th>Голос</th><th>Win+H</th><th>Aqua Voice</th><th>Wispr Flow</th><th>Handy</th><th>Meetily</th></tr>
+    <tr><td>Цена</td><td>бесплатно</td><td>бесплатно</td><td>$8–10 в мес.</td><td>$12–15 в мес.</td><td>бесплатно</td><td>бесплатно; Pro $120 в год</td></tr>
+    <tr><td>Куда уходит голос</td><td>никуда</td><td>в облако Microsoft</td><td>в облако</td><td>в облако</td><td>никуда</td><td>никуда</td></tr>
+    <tr><td>Без интернета</td><td>да</td><td>нет</td><td>нет</td><td>нет</td><td>да</td><td>да</td></tr>
+    <tr><td>Русский со знаками</td><td>да</td><td>знаки почти теряет</td><td>да</td><td>да</td><td>да</td><td>плохо</td></tr>
+    <tr><td>Запись созвона и файла</td><td>да</td><td>нет</td><td>нет</td><td>нет</td><td>—</td><td>да</td></tr>
+    <tr><td>Кто сколько говорил</td><td>да</td><td>нет</td><td>нет</td><td>нет</td><td>нет</td><td>только Pro</td></tr>
+    <tr><td>Интерфейс по-русски и по-украински</td><td>да</td><td>—</td><td>—</td><td>—</td><td>—</td><td>нет</td></tr>
+  </table></div>
+</div></section>
+
+<!-- 4. Поставим и научим -->
+<section class="alt"><div class="wrap">
+  <div class="offer">
+    <h2>Поставим и научим</h2>
+    <p>«Голос» бесплатен и прост: программа ставится сама, без особых навыков, и пользоваться ею так же легко. Не хотите вникать — Бак поставит её за полчаса и научит работать под ваши задачи. Это стоит $30. Не помогло — деньги вернём.</p>
+    <p><a href="https://t.me/BuckNeverBarksBot?start=golos">Написать Баку в Telegram</a></p>
+  </div>
+</div></section>
+
+<div class="wrap"><footer>
+  Модели распознавания: GigaAM (Сбер, MIT), NVIDIA Parakeet TDT v3 и Parakeet Ultra (CC-BY-4.0). <a href="https://github.com/gof020466-stack/holos-app">Код «Голоса» открыт на GitHub</a>.
+</footer></div>
+</body>
+</html>
