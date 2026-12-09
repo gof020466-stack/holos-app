@@ -54,7 +54,7 @@ https://github.com/user-attachments/assets/ff9e236c-67b1-4a2a-91bb-362a86bd3111
 | **Обновление** | [Holos-Update.exe](https://github.com/gof020466-stack/holos-app/releases/latest) | Ставится поверх, модели заново не качает |
 | **Linux (Mint 22, Ubuntu 24.04; X11)** | [holos_amd64.deb](https://github.com/gof020466-stack/holos-app/releases/latest) | Двойной щелчок → «Установить пакет». Или `sudo apt install ./holos_*_amd64.deb` |
 
-> **Официальные сборки — только на странице [Releases](https://github.com/gof020466-stack/holos-app/releases).** Python и модели — внутри установщика. Требования: Windows 10 или 11, 64 бита; память — от 4 ГБ, лучше 8 ГБ (программа с загруженной моделью занимает около 0,9 ГБ); место на диске — 2 ГБ; видеокарта не нужна; интернет не нужен.
+> **Официальные сборки — только на странице [Releases](https://github.com/gof020466-stack/holos-app/releases).** Python и модели — внутри установщика. Требования: Windows 10 или 11, 64 бита (или Linux Mint 22, Ubuntu 24.04); память — от 4 ГБ, лучше 8 ГБ (программа с загруженной моделью занимает около 0,9 ГБ); место на диске — 2 ГБ; видеокарта не нужна; интернет не нужен.
 
 После установки: курсор в любое окно → **F8** → говорите → **F8**.
 

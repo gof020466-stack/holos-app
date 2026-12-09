@@ -50,7 +50,7 @@
 | **Update** | [Holos-Update.exe](https://github.com/gof020466-stack/holos-app/releases/latest) | Installs over the existing version, does not download the models again |
 | **Linux (Mint 22, Ubuntu 24.04; X11)** | [holos_amd64.deb](https://github.com/gof020466-stack/holos-app/releases/latest) | Double-click → "Install package". Or `sudo apt install ./holos_*_amd64.deb` |
 
-> **Official builds are only on the [Releases](https://github.com/gof020466-stack/holos-app/releases) page.** Python and the models are inside the installer. Requirements: Windows 10 or 11, 64-bit; memory — 4 GB minimum, 8 GB recommended (the program with a loaded model uses about 0.9 GB); disk space — 2 GB; no graphics card needed; no internet needed.
+> **Official builds are only on the [Releases](https://github.com/gof020466-stack/holos-app/releases) page.** Python and the models are inside the installer. Requirements: Windows 10 or 11, 64-bit (or Linux Mint 22, Ubuntu 24.04); memory — 4 GB minimum, 8 GB recommended (the program with a loaded model uses about 0.9 GB); disk space — 2 GB; no graphics card needed; no internet needed.
 
 After installation: cursor in any window → **F8** → speak → **F8**.
 
