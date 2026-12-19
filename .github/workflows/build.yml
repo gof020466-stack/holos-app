@@ -51,11 +51,19 @@ jobs:
 
       - name: FFmpeg (LGPL)
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           $dir = Join-Path $env:HOLOS_BUILD 'ffmpeg-lgpl'
           New-Item -ItemType Directory -Force $dir | Out-Null
           $zip = Join-Path $env:RUNNER_TEMP 'ffmpeg.zip'
-          Invoke-WebRequest 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.0-latest-win64-lgpl-9.0.zip' -OutFile $zip
+          # Номер версии в имени архива BtbN меняется (n9.0 → n9.1, 19.12.2026 — сборка упала): берём новейший выпуск LGPL, не shared и не master
+          $name = gh release view latest -R BtbN/FFmpeg-Builds --json assets -q '.assets[].name' |
+            Where-Object { $_ -match '^ffmpeg-n(\d+)\.(\d+)-latest-win64-lgpl-\d+\.\d+\.zip$' } |
+            Sort-Object { [version]($_ -replace '^ffmpeg-n(\d+\.\d+)-.*$', '$1') } | Select-Object -Last 1
+          if (-not $name) { throw 'FFmpeg LGPL: архив не найден в выпуске latest BtbN' }
+          Write-Host "FFmpeg: $name"
+          Invoke-WebRequest "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/$name" -OutFile $zip
           Expand-Archive $zip (Join-Path $env:RUNNER_TEMP 'ffmpeg-x')
           $root = Get-ChildItem (Join-Path $env:RUNNER_TEMP 'ffmpeg-x') -Directory | Select-Object -First 1
           Copy-Item (Join-Path $root.FullName 'bin\ffmpeg.exe') $dir
