@@ -12,9 +12,9 @@ from core.punctuator import Punctuator
 from core.db_manager import DBManager
 from core.settings import AppSettings
 from core.dictionary import apply_replacements
-from core.voice_commands import strip_stop_command
+from core.voice_commands import strip_stop_command, strip_send_word, strip_send_word_text
 from core.assistant_target import find_window, activate_window
-from core.local_commands import try_local
+from core.local_commands import try_local, is_local_command
 
 logger = logging.getLogger("DictationManager")
 
@@ -63,6 +63,8 @@ class DictationManager(QObject):
         self._last_speech = 0.0
         self._last_partial = ""
         self._heard = False
+        self._send_now = False   # [15.12.2026] прозвучало «отправить» — нажать Enter
+        self._prefix = ""        # [15.12.2026] начало фразы, сказанное вместе с «Ассистент»
         self._silence_timer = QTimer(self)
         self._silence_timer.setInterval(250)
         self._silence_timer.timeout.connect(self._check_assistant_silence)
@@ -164,7 +166,7 @@ class DictationManager(QObject):
         else:
             self.start_dictation()
 
-    def start_dictation(self, assistant: bool = False):
+    def start_dictation(self, assistant: bool = False, prefix: str = ""):
         """
         Запускает процесс диктовки с захватом текущего активного окна.
         [v3] assistant=True — текст уйдёт в окно Claude, запись остановится сама по паузе.
@@ -178,12 +180,14 @@ class DictationManager(QObject):
         self.target_hwnd = user32.GetForegroundWindow()
         self.is_dictating = True
         self.recorded_chunks = []
+        self._prefix = prefix if assistant else ""   # [15.12.2026] начало, сказанное вместе с «Ассистент»
         self.recorded_words = []
         self.assistant_mode = assistant
+        self._send_now = False
         if assistant:
             self._started_at = self._last_speech = time.monotonic()
             self._last_partial = ""
-            self._heard = False
+            self._heard = bool(prefix)
             self._silence_timer.start()
 
         # 2. Звуковой сигнал подтверждения
@@ -262,10 +266,18 @@ class DictationManager(QObject):
             self._silence_timer.stop()
             return
         now = time.monotonic()
+        silent = now - self._last_speech
         if now - self._started_at > AppSettings.get("assistant/max"):
-            logger.info("Ассистент: предел длины фразы.")
+            logger.info("Ассистент: предел длины фразы — текст без Enter.")
             self.stop_dictation()
-        elif self._heard and now - self._last_speech > AppSettings.get("assistant/silence"):
+        elif self._heard and silent > AppSettings.get("assistant/idle"):
+            # [15.12.2026] Пауза без «отправить» — текст ждёт в окне Claude, Enter не жмём
+            logger.info("Ассистент: долгая пауза без «отправить» — текст без Enter.")
+            self.stop_dictation()
+        elif (self._heard and silent > AppSettings.get("assistant/silence")
+              and is_local_command(self._get_accumulated_text())):
+            # Музыка («Ассистент, включи музыку») — по-прежнему по паузе, без слова
+            self._send_now = True
             self.stop_dictation()
         elif not self._heard and now - self._started_at > AppSettings.get("assistant/no_speech"):
             logger.info("Ассистент: речи нет — отмена.")
@@ -277,6 +289,12 @@ class DictationManager(QObject):
         self.recorded_chunks.append(chunk)
         full = self._get_accumulated_text()
         self.final_chunk_received.emit(full)
+        # [15.12.2026] «…отправить» в конце фразы — конец и Enter
+        words = chunk.lower().split()
+        if (self.is_dictating and self.assistant_mode and words
+                and words[-1].strip(".,!?").startswith(AppSettings.get("assistant/send_word"))):
+            self._send_now = True
+            self.stop_dictation()
 
     def _on_worker_error(self, err: str):
         self.is_dictating = False
@@ -291,12 +309,18 @@ class DictationManager(QObject):
         """
         assistant = self.assistant_mode
         self.assistant_mode = False
+        send_now, self._send_now = self._send_now, False
         # [v3] Остановка голосом: основная модель тоже слышит «стоп запись» — убираем
+        if assistant and send_now and self.recorded_chunks:
+            self.recorded_chunks[-1] = strip_send_word_text(self.recorded_chunks[-1])
         if self.recorded_words:
             self.recorded_words = strip_stop_command(self.recorded_words)
+            if assistant and send_now:
+                self.recorded_words = strip_send_word(self.recorded_words)
             if not self.recorded_words:
                 self.recorded_chunks = []
-        if not self.recorded_chunks:
+        prefix, self._prefix = self._prefix, ""
+        if not self.recorded_chunks and not prefix:
             self.dictation_finished.emit("", False)
             return
 
@@ -309,6 +333,8 @@ class DictationManager(QObject):
             final_text = Punctuator.punctuate_plain_text(chunks=self.recorded_chunks)
         else:
             final_text = " ".join(self.recorded_chunks).strip()
+        if assistant and prefix:
+            final_text = (prefix + " " + final_text).strip()
 
         if not final_text:
             self.dictation_finished.emit("", False)
@@ -316,7 +342,7 @@ class DictationManager(QObject):
         final_text = apply_replacements(final_text)
 
         if assistant:
-            self.dictation_finished.emit(final_text, self.send_to_assistant(final_text))
+            self.dictation_finished.emit(final_text, self.send_to_assistant(final_text, send=send_now))
             return
 
         # 2. Сохраняем в постоянную базу данных SQLite
@@ -332,7 +358,7 @@ class DictationManager(QObject):
 
         self.dictation_finished.emit(final_text, pasted)
 
-    def send_to_assistant(self, text: str) -> bool:
+    def send_to_assistant(self, text: str, send: bool = True) -> bool:
         """
         [v3, 03.11.2026] Фраза для Claude: в историю, в поле ввода окна Claude, затем Enter.
         Окна нет — текст остаётся в буфере обмена.
@@ -356,10 +382,12 @@ class DictationManager(QObject):
         activate_window(hwnd)
         if not self._paste_text_to_target_window(text):
             return False
-        if AppSettings.get("assistant/send_enter"):
+        if send and AppSettings.get("assistant/send_enter"):
             time.sleep(0.15)
             keyboard.send("enter")
-        logger.info(f"Ассистент: отправлено в Claude: '{text}'")
+            logger.info(f"Ассистент: отправлено в Claude: '{text}'")
+        else:
+            logger.info(f"Ассистент: текст в окне Claude без Enter: '{text}'")
         return True
 
     def _paste_text_to_target_window(self, text: str) -> bool:

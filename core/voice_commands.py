@@ -6,6 +6,7 @@ from PySide6.QtCore import QObject, Signal
 from vosk import Model, KaldiRecognizer
 
 from core.mic_recorder import MicTranscriptionWorker
+from core.settings import AppSettings
 from core.vosk_manager import DEFAULT_MODELS_PATH
 
 logger = logging.getLogger("VoiceCommands")
@@ -65,6 +66,25 @@ def strip_stop_command(words: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     if tail and tail[-1] == "стоп":
         return words[:-1]
     return words
+
+
+def _is_send_word(word: str) -> bool:
+    return word.lower().strip(".,!?").startswith(AppSettings.get("assistant/send_word"))
+
+
+def strip_send_word(words: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """[15.12.2026] Убирает из конца фразы «Ассистенту» слово «отправить» — команда, не текст."""
+    if words and _is_send_word(str(words[-1].get("word", ""))):
+        return words[:-1]
+    return words
+
+
+def strip_send_word_text(chunk: str) -> str:
+    """[15.12.2026] То же для куска текста без разметки слов."""
+    words = chunk.split()
+    if words and _is_send_word(words[-1]):
+        return " ".join(words[:-1])
+    return chunk
 
 
 class _CommandSource:

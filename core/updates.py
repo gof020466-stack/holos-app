@@ -13,8 +13,8 @@ import urllib.request
 
 from PySide6.QtCore import QThread, Signal
 
-VERSION = "3.2.5"
-VERSION_DATE = "22.11.2026"
+VERSION = "3.2.6"
+VERSION_DATE = "16.12.2026"
 # Адрес открытого репозитория — один на всю программу
 REPO = "gof020466-stack/holos-app"
 RELEASES_URL = f"https://github.com/{REPO}/releases"

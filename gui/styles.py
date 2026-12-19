@@ -26,7 +26,7 @@ QPushButton.MenuButton {
     border-radius: 6px;
     color: #a0a0ab;
     text-align: left;
-    padding: 10px 15px;
+    padding: 10px 10px;
     font-size: 14px;
     font-weight: 500;
 }
@@ -389,7 +389,7 @@ QPushButton.MenuButton {
     border-radius: 6px;
     color: #55555d;
     text-align: left;
-    padding: 10px 15px;
+    padding: 10px 10px;
     font-size: 14px;
     font-weight: 500;
 }
@@ -731,13 +731,13 @@ QDialog QLabel, QMessageBox QLabel {
 _EXTRA = """
 QPushButton#SidebarRecord {
     background-color: #dc2626; color: #ffffff; border: none; border-radius: 8px;
-    padding: 11px 14px; font-size: 14px; font-weight: 700; text-align: left;
+    padding: 11px 10px; font-size: 14px; font-weight: 700; text-align: left;
 }
 QPushButton#SidebarRecord:hover { background-color: #b91c1c; }
 QPushButton#SidebarRecord[recording="true"] { background-color: #7f1d1d; border: 2px solid #ef4444; }
 QPushButton#SidebarFile {
     background-color: transparent; color: %(muted)s; border: 1px solid %(line)s; border-radius: 8px;
-    padding: 9px 14px; font-size: 13px; font-weight: 600; text-align: left;
+    padding: 9px 10px; font-size: 13px; font-weight: 600; text-align: left;
 }
 QPushButton#SidebarFile:hover { background-color: %(hover)s; color: %(text)s; }
 QPushButton#SourceButton {

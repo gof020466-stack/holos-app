@@ -24,6 +24,11 @@ def normalize(text: str) -> str:
     return " ".join(re.sub(r"[^\w\s]", " ", text.lower()).split())
 
 
+def is_local_command(text: str) -> bool:
+    """[15.12.2026] Фраза — команда музыки (без выполнения)? Такие уходят по паузе, без «отправить»."""
+    return bool(MUSIC_COMMANDS.get(normalize(text)) and AppSettings.get("assistant/music_script"))
+
+
 def try_local(text: str) -> bool:
     """
     Фраза — команда музыки? Выполнить скрипт и вернуть True; иначе False (фраза уйдёт в Claude).

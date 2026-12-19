@@ -58,9 +58,12 @@ DEFAULTS = {
     "assistant/window_exe": "claude.exe",
     "assistant/send_enter": True,
     # 03.11.2026: 2 с — фразу обрывало на полуслове → 3 с
-    "assistant/silence": 3.0,     # с тишины после речи — конец фразы
+    "assistant/silence": 3.0,     # с тишины — конец фразы только для музыки (local_commands)
+    # 15.12.2026: пауза обрывала мысль → отправка словом «отправить» в конце
+    "assistant/send_word": "отправ",  # начало последнего слова: «отправить», «отправь»
+    "assistant/idle": 20.0,       # с тишины без «отправить» — текст в окно Claude без Enter
     "assistant/no_speech": 8.0,   # с без речи после «Ассистент» — отмена
-    "assistant/max": 60.0,        # с — предел одной фразы
+    "assistant/max": 300.0,       # с — предел одной фразы (без Enter)
     # Музыка (пауза, продолжи, выключи…) — свой скрипт, без Claude: core/local_commands.py; "" — нет
     "assistant/music_script": "",
 }

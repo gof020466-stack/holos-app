@@ -10,7 +10,8 @@ import qtawesome as qta
 from core.vosk_manager import VoskManager
 from core.dictation_manager import DictationManager
 from core.settings import AppSettings, DEFAULT_MODEL_ID
-from core.voice_commands import beep
+from core.voice_commands import beep, strip_send_word_text
+from core.local_commands import is_local_command
 from gui.floating_overlay import FloatingOverlay
 from gui.styles import DARK_THEME_STYLES, LIGHT_THEME_STYLES
 from gui.tabs.file_tab import FileTab
@@ -32,7 +33,8 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Голос")
         self.setMinimumSize(980, 700)
         self.resize(1060, 740)
-        self.setWindowIcon(qta.icon("fa5s.wave-square", color="#6366f1"))
+        # Значок программы — единый формат значков Бака (лапа + волна), файл рядом: gui/holos.ico
+        self.setWindowIcon(QIcon(os.path.join(os.path.dirname(os.path.abspath(__file__)), "holos.ico")))
 
         # [v3] Тема запоминается между запусками
         self.is_dark_theme = AppSettings.get("window/dark_theme")
@@ -150,10 +152,10 @@ class MainWindow(QMainWindow):
         self.sidebar = QFrame()
         self.sidebar.setObjectName("Sidebar")
         # [v3.2, 18.11.2026] Меню уже на четверть (было 240): главное — окно текста.
-        self.sidebar.setFixedWidth(180)
+        # [19.12.2026] Ширина — по самой длинной надписи на языке программы, см. _fit_sidebar
 
         sidebar_layout = QVBoxLayout(self.sidebar)
-        sidebar_layout.setContentsMargins(10, 20, 10, 20)
+        sidebar_layout.setContentsMargins(6, 20, 6, 20)
         sidebar_layout.setSpacing(8)
 
         # Логотип и Название приложения
@@ -162,7 +164,8 @@ class MainWindow(QMainWindow):
         logo_layout.setSpacing(10)
         
         logo_icon = QLabel()
-        logo_icon.setPixmap(qta.icon("fa5s.wave-square", color="#6366f1").pixmap(28, 28))
+        # Значок Бака (рамка с волной и лапа) — тот же файл, что у окна (19.12.2026)
+        logo_icon.setPixmap(QIcon(os.path.join(os.path.dirname(os.path.abspath(__file__)), "holos.ico")).pixmap(32, 32))
         
         logo_text = QLabel("Голос")
         logo_text.setStyleSheet("font-size: 18px; font-weight: 700; color: #ffffff;")
@@ -221,6 +224,7 @@ class MainWindow(QMainWindow):
         lbl_version.setStyleSheet("color: #52525b; font-size: 11px; font-weight: 500;")
         lbl_version.setAlignment(Qt.AlignCenter)
         sidebar_layout.addWidget(lbl_version)
+        self._fit_sidebar()
 
         main_layout.addWidget(self.sidebar)
 
@@ -321,6 +325,23 @@ class MainWindow(QMainWindow):
         self.new_record_page.set_source("file")
         self.file_tab.open_for_speakers(path)
 
+    def _fit_sidebar(self):
+        """Ширина меню — по самой широкой кнопке (обе надписи кнопки записи), без запаса на пустоту.
+        Шрифт Mac шире — ширина считается на месте, надпись не обрежется (урок Суфлёра)."""
+        b = self.btn_side_record
+        current = b.text()
+        widths = []
+        for text in (tr("  Начать запись"), tr("  Стоп запись")):
+            b.setText(text)
+            b.ensurePolished()
+            widths.append(b.sizeHint().width())
+        b.setText(current)
+        for w in (*self.menu_buttons.values(), self.btn_side_file):
+            w.ensurePolished()
+            widths.append(w.sizeHint().width())
+        m = self.sidebar.layout().contentsMargins()
+        self.sidebar.setFixedWidth(max(widths) + m.left() + m.right() + 4)  # +1 — рамка справа, +3 — полоса выбранного пункта
+
     def on_recording_changed(self, recording: bool):
         b = self.btn_side_record
         b.setText(tr("  Стоп запись") if recording else tr("  Начать запись"))
@@ -380,12 +401,15 @@ class MainWindow(QMainWindow):
                 or (self.mic_tab.worker and self.mic_tab.worker.isRunning())
                 or self.history_tab.append_worker is not None):
             return
-        if tail:
+        # [15.12.2026] Сразу уходит только музыка или фраза со словом «отправить» в конце;
+        # иначе начало фразы — в диктовку «Ассистента», дальше ждём «отправить»
+        done = strip_send_word_text(tail)
+        if tail and (done != tail or is_local_command(tail)):
             beep(True)
             dm.assistant_sent.connect(self._show_tail, Qt.SingleShotConnection)
-            dm.send_to_assistant(tail)
+            dm.send_to_assistant(done)
         else:
-            dm.start_dictation(assistant=True)
+            dm.start_dictation(assistant=True, prefix=tail)
 
     def _show_tail(self, text: str, target: str):
         self.overlay.show_command(text, "→ " + target)
